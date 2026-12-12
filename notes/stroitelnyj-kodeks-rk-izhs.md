@@ -94,6 +94,7 @@
 
 ## Источники
 
+- Полный текст кодекса (копия с prg.kz, редакция на 25.08.2026): [docs/stroitelnyj-kodeks-rk-253-viii.md](../docs/stroitelnyj-kodeks-rk-253-viii.md)
 - [prg.kz — текст кодекса](https://prg.kz/m/amp/document/37270679)
 - [prg.kz — ст. 50–60](https://prg.kz/m/amp/document/37270679/7/530000)
 - [prg.kz — ст. 98–105](https://prg.kz/m/amp/document/37270679/10/980000)
