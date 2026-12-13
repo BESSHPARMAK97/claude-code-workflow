@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Чек-лист Строительного кодекса</title>
+<meta name="claude:search" content="Интерактивный чек-лист требований Строительного кодекса Республики Казахстан. Человек заполняет анкету объекта, и сайт сразу показывает применимые требования по этапам и ролям, с поиском, фильтрами, статусами и цитатами норм. Жёлтая шапка в стиле строительной таблички, полосы по этапам, список карточек требований.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f1efe9);--mute:light-dark(#5d5a53,#a9a59b);--y:#ffcc00;--yi:#141414;--line:light-dark(#dedad2,#2e2c28);--card:light-dark(#f4f2ed,#1b1a18);--red:light-dark(#d1341b,#ff6a4d);--grn:light-dark(#1d7a3e,#56c27e);--blu:light-dark(#1f5fbf,#7aa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--y);color:var(--yi);border-bottom:6px solid #141414}
+header .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-stretch:112%;font-weight:800}
+header p{margin:0;max-width:60ch}
+.big{display:flex;align-items:baseline;gap:12px;margin-top:20px;flex-wrap:wrap}
+.big b{font-size:clamp(56px,9vw,104px);line-height:.9;font-weight:800;font-stretch:115%}
+.big span{font-size:17px}
+.stages{display:grid;gap:6px}
+.st{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;background:none;border:0;padding:4px 0;color:inherit;font-family:inherit;text-align:left;cursor:pointer;min-height:32px}
+.st .tr{height:18px;background:rgba(20,20,20,.14);position:relative}
+.st .tr i{position:absolute;inset:0 auto 0 0;background:#141414}
+.st .tr u{position:absolute;inset:0 auto 0 0;background:rgba(20,20,20,.35)}
+.st em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.st[aria-pressed=true]{font-weight:800;text-decoration:underline}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;padding-inline:max(5vw,16px)}
+nav a{padding:14px 16px;color:var(--ink);text-decoration:none;font-weight:700;border-bottom:4px solid transparent}
+nav a[aria-current=page]{border-color:var(--y)}
+nav a small{font-weight:400;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=search],select,input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+input[type=search]{flex:1 1 220px}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;border-radius:0}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.chk input{width:20px;height:20px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 12px}
+h2{font-size:24px;line-height:1.15;margin:28px 0 10px;font-stretch:110%;display:flex;gap:10px;align-items:baseline}
+h2 small{font-size:15px;color:var(--mute);font-weight:400}
+.rq{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) 11em;gap:12px}
+.rq.off{opacity:.5}
+.rq p{margin:0}
+.rq .s{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.tags span{padding:2px 8px;background:var(--card)}
+.tags .t-запрет{background:var(--red);color:#fff}
+.tags .t-обязательно{background:var(--ink);color:var(--bg)}
+.rq details{margin-top:6px;font-size:14px;color:var(--mute)}
+.rq summary{cursor:pointer;min-height:32px}
+.rq blockquote{margin:6px 0;padding-left:12px;border-left:3px solid var(--y);color:var(--ink)}
+.rq select{width:100%;font-size:15px}
+.rq[data-s="Выполнено"] select{border-color:var(--grn);color:var(--grn)}
+.rq[data-s="Есть замечания"] select{border-color:var(--red);color:var(--red)}
+.more{margin:16px 0}
+.grp{margin-bottom:24px}
+.prm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,16em);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prm label{font-size:15px}
+.prm label small{display:block;color:var(--mute);font-size:13px}
+.prm.ch label{font-weight:700}
+.prm.ch label::after{content:" · изменено";font-weight:400;color:var(--red);font-size:13px}
+.prm select,.prm input{width:100%}
+footer{background:#141414;color:#f1efe9;font-size:14px}
+footer a{color:var(--y)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none}
+[hidden]{display:none!important}
+@media(max-width:760px){header .in{grid-template-columns:minmax(0,1fr)}.rq{grid-template-columns:minmax(0,1fr)}.prm{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:8em minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:no-preference){.st .tr i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <div>
+  <h1>Чек-лист Строительного кодекса РК</h1>
+  <p>Кодекс № 253-VIII ЗРК, редакция prg.kz на 25.08.2026. Заполните анкету объекта — список требований пересчитается сразу.</p>
+  <div class="big"><b id="nApp">—</b><span>требований применимо к объекту<br>из <span id="nAll">668</span>, выполнено <span id="nDone">0</span></span></div>
+ </div>
+ <div class="stages" id="stages" aria-label="Требования по этапам"><p>Загрузка данных…</p></div>
+</div></header>
+<nav><div class="in"><a href="#checklist" id="tabC">Чек-лист</a><a href="#anketa" id="tabA">Анкета <small id="nCh"></small></a></div></nav>
+
+<main class="band"><div class="in">
+ <section id="vC">
+  <div class="bar">
+   <input type="search" id="q" placeholder="Поиск: статья, слово, «технадзор»…" aria-label="Поиск">
+   <select id="role" aria-label="Роль"><option value="">Все роли</option></select>
+   <select id="stat" aria-label="Статус"><option value="">Любой статус</option></select>
+  </div>
+  <div class="bar">
+   <span id="types"></span>
+   <label class="chk"><input type="checkbox" id="onlyApp" checked> только применимые</label>
+   <button id="copy">Скопировать список</button>
+  </div>
+  <p class="meta" id="shown"></p>
+  <div id="list"></div>
+ </section>
+ <section id="vA" hidden>
+  <div class="bar">
+   <input type="search" id="qa" placeholder="Поиск параметра" aria-label="Поиск параметра">
+   <button id="pSheet">Как в таблице</button>
+   <button id="pZhk">ЖК, пример</button>
+   <button id="pNo">Всё «нет»</button>
+  </div>
+  <p class="meta">Пресет «ЖК, пример» — условный многоквартирный дом подрядным способом; правьте под свой объект. Ответы и статусы хранятся только в этом браузере.</p>
+  <div id="form"></div>
+ </section>
+</div></main>
+<footer class="band"><div class="in">
+ <p>Требования разобраны из текста Кодекса на prg.kz; с официальным текстом на adilet.zan.kz не сверены. Определения (ст. 1) и полномочия госорганов (гл. 3) не включены. Рабочая таблица с теми же данными — <a href="https://claude.ai/artifact/Hmu1bzHsqwRThHS44nD3sT">«Чек-лист норм РК для жилого комплекса»</a>.</p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const STAGES=['общее','подготовка','документация','производство','контроль качества','приемка','эксплуатация','снос','охрана труда и экология'];
+const STATS=['Не проверено','Выполнено','Есть замечания','Не применимо'];
+const TYPES=['обязательно','запрет','справка'];
+const ZHK={vid:'новое',zhilishno_grazhdansky:'да',mkd:'да',uroven_otv:'II (нормальный)',etazhnost:'12',vysota_m:'40',seismika:'8',podryadny_sposob:'да',smeta:'да',avtornadzor:'да',funkc_zona:'жилая',naruzh_vk:'да',teploseti:'да',parking:'подземный'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let D,V={},BASE={},status=ls.get('sk_status',{}),fType=new Set(TYPES),fStage='',limit=150;
+
+const num=x=>{if(x===''||x==null)return null;const n=Number(String(x).replace(',','.'));return isNaN(n)?null:n};
+function ev(a){switch(a[0]){
+ case 'c':return a[1];
+ case 'p':{const v=V[a[1]];return v==null?'':v}
+ case 'num':return num(ev(a[1]));
+ case 'and':return a.slice(1).every(ev);
+ case 'or':return a.slice(1).some(ev);
+ case 'not':return !ev(a[1]);
+ case 'iferror':{const x=ev(a[1]);return x==null?ev(a[2]):x}
+ case 'cmp':{let x=ev(a[2]),y=ev(a[3]);const nx=typeof x=='boolean'?null:num(x),ny=typeof y=='boolean'?null:num(y);if(nx!=null&&ny!=null){x=nx;y=ny}else{x=String(x??'none').toLowerCase();y=String(y??'none').toLowerCase()}
+  return {'=':x==y,'<>':x!=y,'>':x>y,'<':x<y,'>=':x>=y,'<=':x<=y}[a[1]]}
+}}
+const app=r=>!!ev(r[9]);
+
+function stages(){
+ const rows=STAGES.map(s=>{const all=D.reqs.filter(r=>r[5]==s),ap=all.filter(app);return {s,t:all.length,a:ap.length}});
+ const mx=Math.max(...rows.map(r=>r.t));
+ $('stages').innerHTML=rows.map(r=>`<button class="st" data-s="${esc(r.s)}" aria-pressed="${fStage==r.s}"><span>${esc(r.s)}</span><span class="tr"><u style="width:${r.t/mx*100}%"></u><i style="width:${r.a/mx*100}%"></i></span><em>${r.a}/${r.t}</em></button>`).join('');
+}
+function counts(){
+ const ap=D.reqs.filter(app);
+ $('nApp').textContent=ap.length;$('nAll').textContent=D.reqs.length;
+ $('nDone').textContent=ap.filter(r=>status[r[0]]=='Выполнено').length;
+ const ch=D.params.filter(p=>String(V[p[0]]??'')!==String(BASE[p[0]]??'')).length;
+ $('nCh').textContent=ch?`· ${ch} изм.`:'';
+}
+function filtered(){
+ const q=$('q').value.trim().toLowerCase(),role=$('role').value,st=$('stat').value,only=$('onlyApp').checked;
+ return D.reqs.filter(r=>{
+  if(only&&!app(r))return false;
+  if(fStage&&r[5]!=fStage)return false;
+  if(!fType.has(r[6]))return false;
+  if(role&&r[4]!=role&&r[4]!='все')return false;
+  if(st&&(status[r[0]]||'Не проверено')!=st)return false;
+  if(q&&!(r[1]+' '+r[2]+' '+r[3]+' '+r[4]+' '+r[10]+' '+r[11]).toLowerCase().includes(q))return false;
+  return true});
+}
+function list(){
+ const f=filtered();
+ $('shown').textContent=`Показано ${Math.min(f.length,limit)} из ${f.length}`+(fStage?` · этап «${fStage}»`:'');
+ let html='',cur=null,n=0;
+ for(const s of STAGES){
+  const g=f.filter(r=>r[5]==s);if(!g.length)continue;
+  if(n>=limit)break;
+  html+=`<h2>${esc(s)} <small>${g.length}</small></h2>`;
+  for(const r of g){if(n++>=limit)break;
+   const sv=status[r[0]]||'Не проверено',on=app(r);
+   html+=`<div class="rq${on?'':' off'}" data-s="${esc(sv)}"><div><p class="s">${esc(r[3])}</p>
+   <div class="tags"><span>${esc(r[1])}</span><span>${esc(r[4])}</span><span class="t-${esc(r[6])}">${esc(r[6])}</span>${r[7]?`<span>${esc(r[7])}</span>`:''}${on?'':'<span>не применимо</span>'}</div>
+   <details><summary>${esc(r[2])}</summary><p><b>Когда применяется:</b> ${esc(r[8]||'всегда')}</p>${r[10]?`<p><b>Примечание:</b> ${esc(r[10])}</p>`:''}${r[11]?`<blockquote>${esc(r[11])}</blockquote>`:''}</details></div>
+   <div><select data-n="${r[0]}" aria-label="Статус требования ${r[0]}">${STATS.map(x=>`<option${x==sv?' selected':''}>${x}</option>`).join('')}</select></div></div>`}
+ }
+ $('list').innerHTML=html+(f.length>limit?`<button class="more" id="more">Показать ещё ${Math.min(150,f.length-limit)}</button>`:'')||'<p>Ничего не найдено.</p>';
+}
+function form(){
+ const q=$('qa').value.trim().toLowerCase(),cnt={};
+ const walk=(a,set)=>{if(a[0]=='p')set.add(a[1]);else a.slice(1).forEach(x=>Array.isArray(x)&&walk(x,set))};
+ for(const r of D.reqs){const s=new Set();walk(r[9],s);s.forEach(c=>cnt[c]=(cnt[c]||0)+1)}
+ const groups=[...new Set(D.params.map(p=>p[1]))];
+ $('form').innerHTML=groups.map(g=>{
+  const ps=D.params.filter(p=>p[1]==g&&(!q||p[2].toLowerCase().includes(q)));if(!ps.length)return '';
+  return `<div class="grp"><h2>${esc(g)} <small>${ps.length}</small></h2>`+ps.map(p=>{
+   const v=V[p[0]]??'',ch=String(v)!==String(BASE[p[0]]??'');
+   const ctl=p[3]?`<select id="p_${esc(p[0])}" data-c="${esc(p[0])}">${p[3].map(o=>`<option${o==v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input type="number" inputmode="decimal" id="p_${esc(p[0])}" data-c="${esc(p[0])}" value="${esc(v)}">`;
+   return `<div class="prm${ch?' ch':''}"><label for="p_${esc(p[0])}">${esc(p[2])}<small>влияет на ${cnt[p[0]]||0} треб.</small></label>${ctl}</div>`}).join('')+'</div>'}).join('');
+}
+function all(){counts();stages();list()}
+function setV(nv){V=nv;ls.set('sk_vals',V);all();form()}
+function route(){const a=location.hash=='#anketa';$('vA').hidden=!a;$('vC').hidden=a;$('tabA').toggleAttribute('aria-current',a);$('tabC').toggleAttribute('aria-current',!a);if(a)$('tabA').setAttribute('aria-current','page');else $('tabC').setAttribute('aria-current','page')}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+$('q').addEventListener('input',()=>{limit=150;list()});
+$('qa').addEventListener('input',form);
+['role','stat','onlyApp'].forEach(id=>$(id).addEventListener('change',()=>{limit=150;list()}));
+$('stages').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;fStage=fStage==b.dataset.s?'':b.dataset.s;limit=150;stages();list();if(location.hash=='#anketa')location.hash='#checklist'});
+$('list').addEventListener('change',e=>{const s=e.target.closest('select[data-n]');if(!s)return;status[s.dataset.n]=s.value;ls.set('sk_status',status);s.closest('.rq').dataset.s=s.value;counts()});
+$('list').addEventListener('click',e=>{if(e.target.id=='more'){limit+=150;list()}});
+$('form').addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;V={...V,[c]:e.target.value};ls.set('sk_vals',V);all();const row=e.target.closest('.prm');row.classList.toggle('ch',String(V[c])!==String(BASE[c]??''))});
+$('pSheet').onclick=()=>{setV({...BASE});toast('Ответы как в таблице')};
+$('pZhk').onclick=()=>{setV({...BASE,...ZHK});toast('Пресет «ЖК, пример»')};
+$('pNo').onclick=()=>{const n={};D.params.forEach(p=>n[p[0]]=p[3]?(p[3].includes('нет')?'нет':p[3][0]):'');n.vid='новое';setV(n);toast('Все ответы — «нет»')};
+$('copy').onclick=async()=>{const f=filtered();const t=['№\tПункт\tТребование\tКто\tЭтап\tТип\tСтатус',...f.map(r=>[r[0],r[1],r[3],r[4],r[5],r[6],status[r[0]]||'Не проверено'].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(t);toast(`Скопировано ${f.length} строк — вставьте в таблицу`)}catch(e){toast('Браузер не дал скопировать')}};
+window.addEventListener('hashchange',route);
+
+const st=$('stat');STATS.forEach(x=>st.insertAdjacentHTML('beforeend',`<option>${x}</option>`));
+$('types').innerHTML=TYPES.map(t=>`<button class="on" data-t="${t}" aria-pressed="true">${t}</button>`).join(' ');
+$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;fType.has(t)?fType.delete(t):fType.add(t);b.classList.toggle('on',fType.has(t));b.setAttribute('aria-pressed',fType.has(t));limit=150;list()});
+route();
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+ D=d;D.params.forEach(p=>BASE[p[0]]=p[4]==null?'':String(p[4]));
+ V={...BASE,...ls.get('sk_vals',{})};
+ const roles=[...new Set(D.reqs.map(r=>r[4]))].filter(x=>x!='все').sort();
+ $('role').insertAdjacentHTML('beforeend',roles.map(r=>`<option>${esc(r)}</option>`).join(''));
+ all();form();
+}).catch(()=>{$('stages').innerHTML='<p>Не удалось загрузить данные.</p>'});
+}
+</script>
+</body>
+</html>
