@@ -15,7 +15,7 @@ const DESIGNS = [
   { id: 'alma', name: 'Алма гүлі', box: [270, 1060], w: 720, ink: '#5a3438', foil: ['#c4607a', '#9c3f59', '#7d2c45', '#b5526c'], f: 'Alegreya', st: 'italic 500', size: 124, env: '#efc4c6', fx: 'petal' },
   { id: 'zhibek', name: 'Жібек', box: [320, 1140], w: 640, ink: '#4f3a2e', foil: DEEP, f: '"Cormorant Garamond"', st: 'italic 600', size: 128, env: '#d9a98a', fx: 'petal' },
   { id: 'bordo', name: 'Алқа', box: [330, 1010], w: 610, ink: '#fdeedd', foil: LIGHT, f: '"Vollkorn SC"', st: '600', size: 88, env: '#7b1328', fx: 'gold' },
-  { id: 'qara', name: 'Қара алтын', box: [340, 1020], w: 740, ink: '#f4e9d2', foil: LIGHT, f: '"Vollkorn SC"', st: '600', size: 104, env: '#1d1a17', fx: 'gold' },
+  { id: 'qara', name: 'Қара алтын', box: [415, 1040], w: 740, ink: '#f4e9d2', foil: LIGHT, f: '"Vollkorn SC"', st: '600', size: 104, env: '#1d1a17', fx: 'gold' },
   { id: 'syrmaq', name: 'Сырмақ', box: [200, 1150], w: 640, ink: '#2b211a', foil: ['#c2271f', '#a01d18', '#7e1512', '#b3231c'], f: '"Yeseva One"', size: 100, env: '#a81e22', fx: 'gold' },
   { id: 'kumis', name: 'Күміс', box: [350, 1070], w: 780, ink: '#f1eef2', foil: ['#ffffff', '#cfd6dc', '#98a2ab', '#eef2f5'], dark: 1, f: '"Vollkorn SC"', st: '600', size: 104, env: '#3a1f33', fx: 'gold' },
   { id: 'vitraj', name: 'Витраж', box: [262, 1150], w: 600, ink: '#2a2333', foil: ['#1c5fb8', '#6a2a8c', '#b01d3f', '#6a2a8c'], f: 'Prata', size: 92, env: '#143b7a', fx: 'gold' },
