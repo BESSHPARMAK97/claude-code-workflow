@@ -7,7 +7,7 @@ for f in sorted(os.listdir('o')):
     g=gain.get(n,1.0); i=i.point([min(255,int(255*(1-(1-v/255)**g))) if g!=1 else v for v in range(256)]*3); i=ImageEnhance.Color(i).enhance(1.08)
     if n=='seal':
         i.putalpha(a); i.resize((420,420),Image.LANCZOS).save(D+'/seal.webp',quality=86); continue
-    if n=='swan':
-        i.putalpha(a); b=i.getbbox(); l=min(b[0],i.width-b[2]); i=i.crop((l,b[1],i.width-l,b[3])); i.save(D+'/swan.webp',quality=86); continue
+    if n=='hoop': i.resize((1440,3120),Image.LANCZOS).save(D+'/hoop.webp',quality=82,method=6); continue
+    if n=='swan': continue
     if n.startswith('hero'): i.resize((1080,1500) if n=='hero' else (1800,1000),Image.LANCZOS).save(f'{D}/{n}.webp',quality=80,method=6); continue
     i=i.resize((1080,1350),Image.LANCZOS); i.save(f'{D}/{n}.webp',quality=84,method=6); i.resize((540,675),Image.LANCZOS).save(f'{D}/{n}-s.webp',quality=80,method=6)

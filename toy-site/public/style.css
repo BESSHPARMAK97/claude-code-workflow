@@ -88,7 +88,9 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100% - 24px
 @media(prefers-reduced-motion:reduce){.env,.seal{animation:none}}
 @media(min-width:860px){.sky .wrap{padding-bottom:64px} .felt .cols{align-items:center} h2{font-size:36px} .box h2,.sheet h2,dialog h2,.cols .stack h2{font-size:26px}}
 @media(min-width:860px){.days{text-align:right} .days b{display:block;margin:0}}
-.stage{background:#0c2a20} .stage .cv,.film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .stage .under{position:absolute;width:min(92vw,calc(92svh*.8),500px);border-radius:18px;box-shadow:0 30px 70px #0007}
+.stage{background:#0c2a20} .stage .cv,.film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .stage .cv.mid{inset:0 auto;left:50%;translate:-50%} .stage.wood{background:#2a160c}
 .pass{position:absolute;z-index:9;right:14px;bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#0007;color:#fff;font:500 15px "Golos Text",sans-serif;cursor:pointer}
-.hint.top{bottom:auto;top:max(9svh,40px);font-size:32px} .hint.late{animation:come .9s 3.6s both} .play{position:relative;z-index:5}
+.hint.top{bottom:auto;top:max(9svh,40px);font-size:32px} .hint.late{opacity:0} .on .hint.late{opacity:1;animation:come .9s 3.7s both}
+.names{position:absolute;inset:max(9svh,56px) 12px auto;display:grid;justify-items:center;line-height:1.12;color:#fffaf0;text-shadow:0 2px 18px #7a2a4a99,0 1px 3px #5a1c3866} .names span{opacity:0} .on .names span{opacity:1;animation:bloom 1.5s 2.7s cubic-bezier(.2,.7,.2,1) both} .on .names span+span{animation-delay:3.3s}
+@keyframes bloom{from{opacity:0;filter:blur(14px);transform:scale(.86) translateY(14px)}to{opacity:1;filter:none}} .play{position:relative;z-index:5}
 .chips{display:flex;flex-wrap:wrap;gap:10px} .felt+.band+.gal{overflow-x:auto}
