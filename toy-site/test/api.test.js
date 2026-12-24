@@ -19,7 +19,7 @@ class Client {
   get(p) { return this.req('GET', p); }
   post(p, b) { return this.req('POST', p, b); }
 }
-const W = (o = {}) => ({ groom: 'Айбек', bride: 'Аружан', date: plus(200), approx: 0, format: 'single', guests: 200, per_head: 20000, budget: {}, time: '18:00', lang: 'both', style: 'shan', ...o });
+const W = (o = {}) => ({ groom: 'Айбек', bride: 'Аружан', date: plus(200), approx: 0, format: 'single', guests: 200, per_head: 20000, budget: {}, time: '18:00', lang: 'both', style: 'barqyt', ...o });
 const phone = () => '+7701' + String(1000000 + ++n);
 async function couple(o) { const c = new Client(); c.phone = phone(); const r = await c.post('/register', { role: 'couple', phone: c.phone, password: 'password1', agree: true, wedding: W(o) }); assert.equal(r.code, 200, r.error); return c; }
 const admin = new Client();
@@ -120,6 +120,9 @@ test('защита запросов', async () => {
   assert.equal((await X.post('/register', { role: 'couple', phone: A.phone, password: 'password1', agree: true, wedding: W() })).code, 409);
   assert.equal((await X.post('/register', { role: 'vendor', phone: phone(), password: 'password1', name: 'x', vendor: { category: 'Тамада' } })).code, 400);
   for (const p of ['/../server.js', '/%2e%2e/server.js', '/.env', '/package.json']) assert.ok(!(await (await fetch(base + p)).text()).includes('createApp'), p);
+  const w = await fetch(base + '/art/seal.webp'); assert.equal(w.headers.get('content-type'), 'image/webp'); assert.equal(Buffer.from(await w.arrayBuffer()).subarray(8, 12).toString(), 'WEBP');
+  const v = await fetch(base + '/art/seal.webp', { headers: { range: 'bytes=8-11' } }); assert.equal(v.status, 206); assert.equal(await v.text(), 'WEBP');
+  assert.equal((await fetch(base + '/art/seal.webp', { headers: { range: 'bytes=99999999-' } })).status, 416);
   const r = await fetch(base + '/'); assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
 });
 test('Telegram: подключение и уведомление', async () => {
@@ -142,3 +145,10 @@ test('сброс пароля, смена пароля, удаление каб�
   assert.match((await V2.get('/events')).events[0].text, /удалила заявку/);
 });
 test('подбор пароля ограничен', async () => { const X = new Client(); let c; for (let i = 0; i < 12; i++) c = (await X.post('/login', { phone: '+77019999999', password: 'x' })).code; assert.equal(c, 429); });
+
+test('старая база получает способ открытия приглашения', async () => {
+  const { DatabaseSync } = await import('node:sqlite'), { openDb } = await import('../lib/db.js'), { mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path');
+  const p = join(mkdtempSync(join(tmpdir(), 'toy-')), 'old.db'); openDb(p).close();
+  const raw = new DatabaseSync(p); raw.exec('ALTER TABLE weddings DROP COLUMN opening'); raw.close();
+  const db = openDb(p); assert.ok(db.all('PRAGMA table_info(weddings)').some(c => c.name === 'opening')); db.close();
+});

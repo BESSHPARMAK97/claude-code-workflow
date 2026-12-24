@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS weddings(
   date TEXT NOT NULL, approx INTEGER NOT NULL DEFAULT 1, format TEXT NOT NULL, guests INTEGER NOT NULL,
   per_head INTEGER NOT NULL, budget TEXT NOT NULL DEFAULT '{}', time TEXT NOT NULL DEFAULT '18:00',
   hosts TEXT NOT NULL DEFAULT '', venue TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '',
-  map TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT 'both', style TEXT NOT NULL DEFAULT 'shan');
+  map TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT 'both', style TEXT NOT NULL DEFAULT 'barqyt', opening TEXT NOT NULL DEFAULT 'yurt');
 CREATE TABLE IF NOT EXISTS vendors(
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, category TEXT NOT NULL,
   about TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', price_from INTEGER NOT NULL DEFAULT 0,
@@ -49,6 +49,8 @@ export function openDb(path) {
   const raw = new DatabaseSync(path);
   raw.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
   raw.exec(SCHEMA);
+  // базы, созданные до появления анимаций открытия
+  if (!raw.prepare('PRAGMA table_info(weddings)').all().some(c => c.name === 'opening')) raw.exec("ALTER TABLE weddings ADD COLUMN opening TEXT NOT NULL DEFAULT 'yurt'");
   const cache = new Map();
   const st = sql => cache.get(sql) || (cache.set(sql, raw.prepare(sql)), cache.get(sql));
   return {

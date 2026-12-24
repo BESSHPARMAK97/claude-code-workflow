@@ -52,10 +52,11 @@ export function makeApi({ db, tg, adminPass }) {
       date: b.date, approx: b.approx ? 1 : 0, format: one(b.format, Object.keys(FORMATS), 'Формат'),
       guests: int(b.guests, 2, 3000, 'Гости'), per_head: int(b.per_head, 1000, 500_000, 'Цена за гостя'), budget: JSON.stringify(budget),
       time, hosts: str(b.hosts, 120, 'Кто приглашает'), venue: str(b.venue, 120, 'Тойхана'), address: str(b.address, 200, 'Адрес'),
-      map: url(b.map, 'Карта 2GIS'), lang: one(b.lang || 'both', ['kk', 'ru', 'both'], 'Язык'), style: str(b.style, 20, 'Дизайн') || 'shan',
+      map: url(b.map, 'Карта 2GIS'), lang: one(b.lang || 'both', ['kk', 'ru', 'both'], 'Язык'), style: str(b.style, 20, 'Дизайн') || 'barqyt',
+      opening: one(b.opening || 'yurt', ['yurt', 'sew', 'envelope', 'aqqu', 'stars', 'shashu'], 'Открытие'),
     };
   }
-  const W = ['groom', 'bride', 'date', 'approx', 'format', 'guests', 'per_head', 'budget', 'time', 'hosts', 'venue', 'address', 'map', 'lang', 'style'];
+  const W = ['groom', 'bride', 'date', 'approx', 'format', 'guests', 'per_head', 'budget', 'time', 'hosts', 'venue', 'address', 'map', 'lang', 'style', 'opening'];
   const wedding = u => db.get('SELECT * FROM weddings WHERE user_id=?', u.id);
 
   function readVendor(b) {
@@ -247,7 +248,7 @@ export function makeApi({ db, tg, adminPass }) {
     return { g, w };
   };
   on('GET', '/invite/:token', 'any', (ctx, b, t) => {
-    const { g, w } = invited(t), pick = ['groom', 'bride', 'date', 'approx', 'format', 'time', 'hosts', 'venue', 'address', 'map', 'lang', 'style'];
+    const { g, w } = invited(t), pick = ['groom', 'bride', 'date', 'approx', 'format', 'time', 'hosts', 'venue', 'address', 'map', 'lang', 'style', 'opening'];
     return { wedding: Object.fromEntries(pick.map(k => [k, w[k]])), guest: g ? { name: g.name, count: g.count, answer: g.answer, coming: g.coming } : null };
   });
   on('POST', '/invite/:token/rsvp', 'any', (ctx, b, t) => {

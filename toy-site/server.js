@@ -9,13 +9,13 @@ import { telegram } from './lib/telegram.js';
 import { makeApi, Err } from './lib/api.js';
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain; charset=utf-8' };
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 export function createApp({ dbPath, adminPass, origin = '', trustProxy = false, operator = '', tgToken, tgBot, tgApi }) {
   const db = openDb(dbPath), tg = telegram({ db, token: tgToken, bot: tgBot, api: tgApi }), api = makeApi({ db, tg, adminPass });
   const secure = origin.startsWith('https://'), CK = secure ? '__Host-sid' : 'sid';
-  const files = new Map(readdirSync(PUB).map(f => { const buf = readFileSync(join(PUB, f)); return ['/' + f, { buf, gz: gzipSync(buf), type: TYPES[extname(f)] || 'application/octet-stream', tag: `"${sha(buf).slice(0, 20)}"` }]; }));
+  const files = new Map(readdirSync(PUB, { recursive: true }).filter(f => extname(f)).map(f => { const buf = readFileSync(join(PUB, f)); const pic = /\.(webp|mp4|webm)$/.test(f); return ['/' + f.replaceAll('\\', '/'), { buf, gz: pic ? null : gzipSync(buf), cache: pic ? 'public, max-age=86400' : 'no-cache', type: TYPES[extname(f)] || 'application/octet-stream', tag: `"${sha(buf).slice(0, 20)}"` }]; }));
 
   const server = http.createServer(async (req, res) => {
     const path = (req.url || '/').split('?')[0];
@@ -27,11 +27,18 @@ export function createApp({ dbPath, adminPass, origin = '', trustProxy = false, 
         if (req.method !== 'GET' && req.method !== 'HEAD') return json(405, { error: 'Нет такого адреса' });
         const f = files.get(path) || (extname(path) ? null : files.get('/index.html'));
         if (!f) return json(404, { error: 'Не найдено' });
-        const h = { ...H, 'content-type': f.type, etag: f.tag, 'cache-control': 'no-cache', vary: 'accept-encoding', 'content-security-policy': CSP };
+        const h = { ...H, 'content-type': f.type, etag: f.tag, 'cache-control': f.cache, vary: 'accept-encoding', 'content-security-policy': CSP };
         // личные приглашения и кабинеты не должны попадать в поиск
         if (/^\/(i|cabinet|admin)(\/|$)/.test(path)) h['x-robots-tag'] = 'noindex';
         if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, h); return res.end(); }
-        const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || ''); if (gz) h['content-encoding'] = 'gzip';
+        // iPhone просит видео частями
+        const rg = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''); h['accept-ranges'] = 'bytes';
+        if (rg && !f.gz) {
+          const a = +rg[1], z = Math.min(rg[2] ? +rg[2] : Infinity, f.buf.length - 1);
+          if (a > z) { res.writeHead(416, { ...h, 'content-range': `bytes */${f.buf.length}` }); return res.end(); }
+          res.writeHead(206, { ...h, 'content-range': `bytes ${a}-${z}/${f.buf.length}`, 'content-length': z - a + 1 }); return res.end(req.method === 'HEAD' ? undefined : f.buf.subarray(a, z + 1));
+        }
+        const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || ''); if (gz) h['content-encoding'] = 'gzip';
         res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.buf);
       }
       let body = {};
