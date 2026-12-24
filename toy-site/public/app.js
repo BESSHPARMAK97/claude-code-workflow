@@ -1,4 +1,6 @@
 import { CATS, FORMATS, ITEMS, PER_HEAD, calc, compare, maxFor } from '/budget.js';
+import { OPENINGS, openingOf, play } from '/opening.js';
+import { art as artOf, designOf } from '/invite.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +35,7 @@ const go = (p, replace) => { history[replace ? 'replaceState' : 'pushState'](nul
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="/"]'); if (a && !e.metaKey && !e.ctrlKey && !a.target) { e.preventDefault(); go(a.getAttribute('href')); } });
 addEventListener('popstate', () => route());
 const ROUTES = { '/': home, '/login': login, '/register': register, '/cabinet': cabinet, '/for-vendors': forVendors, '/privacy': privacy, '/admin': admin };
-function route() { clearInterval(timer); seq++; const p = location.pathname.replace(/\/$/, '') || '/', i = /^\/i\/([\w-]+)$/.exec(p); head(!!i); i ? invitePage(i[1]) : (ROUTES[p] || notFound)(); }
+function route() { document.body.style.overflow = ''; $$('.stage').forEach(x => x.remove()); clearInterval(timer); seq++; const p = location.pathname.replace(/\/$/, '') || '/', i = /^\/i\/([\w-]+)$/.exec(p); head(!!i); i ? invitePage(i[1]) : (ROUTES[p] || notFound)(); }
 function head(bare) {
   $('#top').innerHTML = `<div class="bar"><nav class="wrap" aria-label="Главное меню"><a class="logo" href="/">Той Планер</a>${bare ? '' : me.user ? `<a href="/cabinet">Кабинет${me.unseen ? `<span class="dot">${me.unseen}</span>` : ''}</a><button class="txt" id="out">Выйти</button>` : '<a href="/for-vendors">Подрядчикам</a><a href="/login">Войти</a>'}</nav></div>`;
   const o = $('#out'); if (o) o.onclick = () => act(o, async () => { await api('POST', '/logout'); me = { user: null }; go('/'); });
@@ -42,21 +44,41 @@ const notFound = () => main.innerHTML = '<div class="wrap page stack"><h1>Так
 
 // --- черновик пары до регистрации ---
 const plus = n => { const d = new Date(); d.setMonth(d.getMonth() + n); return d; };
-const blank = () => ({ groom: '', bride: '', date: plus(8).toISOString().slice(0, 10), approx: 1, format: 'classic', guests: 200, per_head: PER_HEAD, budget: {}, time: '18:00', lang: 'both', style: 'shan' });
+const blank = () => ({ groom: '', bride: '', date: plus(8).toISOString().slice(0, 10), approx: 1, format: 'classic', guests: 200, per_head: PER_HEAD, budget: {}, time: '18:00', lang: 'both', style: 'barqyt', opening: 'yurt' });
 const draft = { get() { try { return { ...blank(), ...JSON.parse(localStorage.draft || '{}') }; } catch { return blank(); } }, set(w) { try { localStorage.draft = JSON.stringify(w); } catch { /* приватный режим */ } }, clear() { try { delete localStorage.draft; } catch { /* приватный режим */ } } };
 const cmpHtml = w => { const L = compare(w), m = Math.max(...L.map(x => x.total)); return `<div class="cmp">${L.map(x => `<div class="${x.format === w.format ? 'on' : ''}"><span>${FORMATS[x.format].name}, ${x.guests} гостей</span><b>${tg(x.total)}</b><i style="--w:${Math.max(3, x.total / m * 100)}%"></i></div>`).join('')}</div>`; };
 const formatSel = v => `<select name="format" id="f-format">${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}"${k === v ? ' selected' : ''}>${f.name}: ${f.sub}</option>`).join('')}</select>`;
 
+const DEMO = { groom: 'Дәулет', bride: 'Аяулым', date: plus(7).toISOString().slice(0, 8) + '14', approx: 0, format: 'single', time: '18:00', hosts: 'Ержан – Күләш', venue: 'Тойхана «Мерей»', address: '', map: '', lang: 'both', style: 'barqyt', opening: 'yurt' };
+const PAIRS = [['Айбек', 'Аружан'], ['Нұрлан', 'Мөлдір'], ['Дәулет', 'Аяулым'], ['Әлихан', 'Томирис'], ['Санжар', 'Дана'], ['Ерасыл', 'Гүлсезім'], ['Тимур', 'Әлия'], ['Мәди', 'Іңкәр']];
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+// золотая пыль или лепестки поверх страницы
+function fly(c, kind, n, color = '#f6d3d3') {
+  if (!c || calm()) return; const x = c.getContext('2d'), k = Math.min(2, devicePixelRatio || 1), R = Math.random; let W, H, last = 0;
+  const size = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * k; c.height = H * k; }; size();
+  const P = Array.from({ length: n }, () => ({ x: R() * W, y: R() * H, z: .35 + R() * .65, a: R() * 7, s: R() * 7 })), petal = kind === 'petal';
+  requestAnimationFrame(function step(t) { if (!c.isConnected) return; requestAnimationFrame(step); if (t - last < 30 || document.hidden) return; const d = Math.min(60, t - last) / 1000; last = t; if (c.clientWidth !== W || Math.abs(c.clientHeight - H) > 90) size();
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
+    for (const p of P) { p.a += d * (petal ? 1.1 : .7); p.y += d * (petal ? 46 : -13) * p.z; p.x += Math.sin(p.a + p.s) * d * (petal ? 26 : 9); if (p.y > H + 20) { p.y = -20; p.x = R() * W; } if (p.y < -20) { p.y = H + 10; p.x = R() * W; }
+      if (petal) { x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.scale(p.z, p.z * (.35 + .65 * Math.abs(Math.sin(p.a * 1.3)))); x.fillStyle = color; x.globalAlpha = .9; x.beginPath(); x.moveTo(0, -11); x.bezierCurveTo(12, -9, 11, 8, 0, 11); x.bezierCurveTo(-11, 8, -12, -9, 0, -11); x.fill(); x.restore(); }
+      else { const r = p.z * 5, g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, '#ffedbd'); g.addColorStop(.3, '#f3c566'); g.addColorStop(1, '#f3c56600'); x.globalAlpha = .25 + .6 * Math.abs(Math.sin(p.a + p.s)); x.fillStyle = g; x.fillRect(p.x - r, p.y - r, r * 2, r * 2); x.globalAlpha = 1; } } });
+}
 function home() {
   const w = draft.get();
-  main.innerHTML = `<section class="hero"><div class="wrap"><div><h1>Одна заявка, и подрядчики сами назовут цену</h1><p>Посчитайте бюджет тоя в Алматы. Разместите заявку, и тойханы, тамада и фотографы откликнутся своей ценой, а вы сравните и выберете.</p></div>
-    <form class="sheet" id="calc"><h2>Сколько будет стоить той</h2><label>Формат${formatSel(w.format)}</label>
+  $('#top .bar').classList.add('over');
+  main.innerHTML = `<section class="sky"><picture><source media="(min-width:860px)" srcset="/art/herow.webp"><img src="/art/hero.webp" alt=""></picture><canvas id="fx" aria-hidden="true"></canvas><div class="wrap"><h1>Той без беготни</h1><p>Одна заявка, и тойханы, тамада и фотографы Алматы сами назовут цену.</p><div class="row"><a class="btn gold big" href="#calc" id="toCalc">Посчитать</a><a class="btn big glass" href="/for-vendors">Я подрядчик</a></div></div></section>
+    <section class="band"><div class="wrap cols"><form class="sheet box" id="calc"><h2>Сколько будет стоить той</h2><label>Формат${formatSel(w.format)}</label>
       <label><span>Гостей: <output id="go">${w.guests}</output></span><input type="range" name="guests" min="10" max="600" step="10" value="${w.guests}"></label>
       <label>Цена зала за гостя, ₸<input name="per_head" type="number" inputmode="numeric" min="1000" step="500" value="${w.per_head}"></label>
-      <div><small>Примерный бюджет</small><div class="sum" id="total"></div></div><button class="btn gold">Продолжить бесплатно</button><small>Зал, тамада и съёмка взяты из открытых цен Алматы, остальное прикидка. Всё можно заменить своими ценами.</small></form></div></section>
-    <section class="band"><div class="wrap"><h2>Как это работает</h2><ol class="steps"><li><b>Заполните анкету</b>Имена, дата, формат и число гостей. Бюджет посчитается сам.</li><li><b>Разместите заявку</b>Подрядчики видят дату, гостей и ваш потолок цены. Имён и телефона не видят.</li><li><b>Сравните и выберите</b>Можно предложить свою цену. Контакты откроются только тому, кого вы выбрали.</li></ol></div></section>
-    <section class="band soft"><div class="wrap cols"><div class="stack"><h2>Тот же той в другом формате</h2><p>Так меняется бюджет, если изменить формат и число гостей.</p></div><div id="cmp"></div></div></section>
-    <section class="band"><div class="wrap stack"><h2>Приглашения на двух языках</h2><p>11 дизайнов с казахским и русским текстом. Каждому гостю своя ссылка: он видит дату, карту и отвечает, придёт ли.</p><p>Сейчас работаем в Алматы. Вы тойхана, тамада или фотограф? <a href="/for-vendors">Получайте заявки бесплатно</a>.</p></div></section>`;
+      <div><small>Примерный бюджет</small><div class="sum" id="total"></div></div><button class="btn big">Продолжить бесплатно</button><small>Зал, тамада и съёмка взяты из открытых цен Алматы, остальное прикидка. Всё можно заменить своими ценами.</small></form>
+      <div class="stack"><h2>Тот же той в другом формате</h2><div id="cmp"></div></div></div></section>
+    <section class="band felt"><div class="wrap cols"><div class="stack"><h2>Подрядчики приходят к вам с ценой</h2><p>Вы указываете дату, гостей и потолок цены. Имён и телефона в заявке нет. Сравниваете ответы, предлагаете свою цену и выбираете: контакты откроются только у того, кого вы выбрали.</p><small style="color:#a9c4ba">Так выглядят отклики. Имена и цены для примера.</small></div>
+      <div class="bids wait" id="bids"><div class="bid"><h3>Тамада, два языка</h3><span class="price">600 000 ₸</span><p>Помогу организовать беташар</p></div><div class="bid"><h3>Ведущая и диджей</h3><span class="price">480 000 ₸</span><p>Дата свободна</p></div><div class="bid win"><h3>Тамада, два языка</h3><span class="price">500 000 ₸</span><p>Согласен на вашу цену</p></div></div></div></section>
+    <section class="band" style="padding-bottom:12px"><div class="wrap stack"><h2>Приглашение, которое хочется открыть</h2><p>Гость нажимает на ссылку, и на его глазах собирается юрта или вышиваются имена. Потом отвечает, придёт ли. Посмотрите, как это увидит гость:</p><div class="chips">${OPENINGS.map((o, i) => `<a class="btn ${i ? 'line' : ''}" href="/i/demo-${o.id}">${o.name}</a>`).join('')}</div></div></section><div class="gal" id="gal" tabindex="0" role="group" aria-label="Дизайны приглашений"></div>
+    <section class="band soft"><div class="wrap stack"><h2>Вы тойхана, тамада или фотограф?</h2><p>Получайте заявки на той в Алматы. Отклики сейчас бесплатные.</p><a class="btn" style="justify-self:start" href="/for-vendors">Получать заявки</a></div></section>`;
+  fly($('#fx'), 'gold', 46); $('#toCalc').onclick = e => { e.preventDefault(); $('#calc').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); };
+  const bids = $('#bids'), io = new IntersectionObserver(es => { if (es[0].isIntersecting) { bids.classList.remove('wait'); io.disconnect(); } }, { threshold: .25 }); io.observe(bids);
+  import('/invite.js').then(async I => { for (const [i, s] of I.list.entries()) { const c = await I.render({ ...DEMO, groom: PAIRS[i % 8][0], bride: PAIRS[i % 8][1], style: s.id }, '', .5), g = $('#gal'); if (!g) return; const f = document.createElement('figure'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Приглашение «' + s.name + '»'); f.append(c); f.insertAdjacentHTML('beforeend', `<figcaption>${s.name}</figcaption>`); g.append(f); } }).catch(() => {});
   const f = $('#calc'), upd = () => { const v = val(f); Object.assign(w, { format: v.format, guests: +v.guests, per_head: Math.max(1000, +v.per_head || PER_HEAD) }); $('#go').textContent = w.guests; $('#total').textContent = tg(calc(w).total); $('#cmp').innerHTML = cmpHtml(w); draft.set(w); };
   f.oninput = upd; upd(); f.onsubmit = e => { e.preventDefault(); go(me.user ? '/cabinet' : '/register'); };
 }
@@ -82,8 +104,9 @@ const vendorFields = (v = {}) => `<label>Категория<select name="categor
   <label>О себе<textarea name="about" maxlength="600" placeholder="Опыт, языки, что входит в цену">${h(v.about)}</textarea></label><label>Ссылка на работы<input name="link" type="url" value="${h(v.link)}" placeholder="https://instagram.com/…"></label>`;
 function forVendors() {
   if (me.user) return go('/cabinet', true);
-  main.innerHTML = `<section class="hero"><div class="wrap"><div><h1>Заявки на той в Алматы без оплаты за отклик</h1><p>Вы видите дату, число гостей и потолок цены. Называете свою. Если пара выбрала вас, открываются её контакты.</p><p>Сейчас отклики бесплатные. Если это изменится, предупредим заранее.</p></div>
+  main.innerHTML = `<section class="hero vend"><img src="/art/herow.webp" alt=""><div class="wrap"><div><h1>Заявки на той в Алматы без оплаты за отклик</h1><p>Вы видите дату, число гостей и потолок цены. Называете свою. Если пара выбрала вас, открываются её контакты.</p><p>Сейчас отклики бесплатные. Если это изменится, предупредим заранее.</p></div>
     <form class="sheet" id="vf"><h2>Стать подрядчиком</h2>${vendorFields()}${phonePass(1)}${AGREE}<p class="err"></p><button class="btn">Отправить на проверку</button><small>Мы позвоним и проверим профиль, после этого откроются заявки.</small></form></div></section>`;
+  $('#top .bar').classList.add('over');
   $('#vf').onsubmit = e => { e.preventDefault(); const v = val(e.target); act($('.btn', e.target), async () => { await api('POST', '/register', { role: 'vendor', phone: v.phone, password: v.password, agree: !!v.agree, name: v.name, vendor: { ...v, price_from: +v.price_from || 0, capacity: +v.capacity || 0 } }); await whoami(); go('/cabinet'); }); };
 }
 
@@ -109,13 +132,14 @@ function accountTab(box) {
     d => $('form', d).onsubmit = e => { e.preventDefault(); act($('.btn', d), async () => { await api('POST', '/delete-account', val(e.target)); d.close(); me = { user: null }; go('/'); toast('Кабинет удалён'); }); });
 }
 
+const left = d => Math.ceil((new Date(d + 'T00:00+05:00') - Date.now()) / 864e5), plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 function couple() {
   if (!['budget', 'order', 'invite', 'guests', 'events', 'account'].includes(tab)) tab = 'budget';
   const load = live(() => api('GET', '/couple'), d => {
     const w = d.wedding, won = {}, fresh = d.orders.reduce((a, o) => a + (o.status === 'open' ? o.offers.length : 0), 0);
     for (const o of d.orders) { const f = o.offers.find(x => x.status === 'won'); if (f) won[o.category] = f.price; }
     const save = (patch, btn, msg = 'Сохранено') => act(btn, async () => { await api('PUT', '/wedding', { ...w, ...patch }); delete main.dataset.dirty; toast(msg); await whoami(true); await load(true); });
-    main.innerHTML = `<div class="wrap page"><h1>${h(w.groom)} и ${h(w.bride)}</h1><p class="mut" style="margin-top:8px">${w.approx ? day(w.date, { month: 'long', year: 'numeric' }) + ', дата примерная' : day(w.date)} · Алматы · ${w.guests} гостей</p>${tabsHtml([['budget', 'Бюджет'], ['order', 'Заявка', fresh], ['invite', 'Приглашение'], ['guests', 'Гости'], ['events', 'События', me.unseen], ['account', 'Кабинет']], tab)}<div id="t"></div></div>`;
+    main.innerHTML = `<div class="cover"><img src="${artOf(w.style)}" alt=""><div class="wrap"><div><h1>${h(w.groom)} и ${h(w.bride)}</h1><p>${w.approx ? day(w.date, { month: 'long', year: 'numeric' }) + ', дата примерная' : day(w.date)} · Алматы · ${w.guests} гостей</p></div>${left(w.date) > 0 ? `<div class="days"><b>${left(w.date)}</b>${plural(left(w.date), 'день', 'дня', 'дней')} до тоя</div>` : ''}</div></div><div class="wrap">${tabsHtml([['budget', 'Бюджет'], ['order', 'Заявка', fresh], ['invite', 'Приглашение'], ['guests', 'Гости'], ['events', 'События', me.unseen], ['account', 'Кабинет']], tab)}<div id="t"></div></div>`;
     const t = $('#t'); ({ budget, order, invite, guests, events: () => eventsTab(t).catch(e => toast(e.message)), account: () => accountTab(t) })[tab](); common(load);
 
     function budget() {
@@ -148,11 +172,12 @@ function couple() {
       const of = $('#of'); if (of) { of.oninput = () => main.dataset.dirty = 1; of.onsubmit = e => { e.preventDefault(); const v = val(of); act($('.btn', of), async () => { await api('POST', '/orders', { items: free.flatMap((c, i) => v['c' + i] ? [{ category: c, max: +v['m' + i], note: v.note }] : []) }); await done('Заявка размещена'); }); }; }
     }
     async function invite() {
-      t.innerHTML = `<div class="cols"><section class="stack"><h2>Дизайн</h2><div class="thumbs" id="th"></div><form class="stack" id="if"><div class="two"><label>Начало<input name="time" type="time" value="${h(w.time)}"></label><label>Язык<select name="lang">${[['both', 'Казахский и русский'], ['kk', 'Казахский'], ['ru', 'Русский']].map(([k, n]) => `<option value="${k}"${k === w.lang ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label>Кто приглашает<input name="hosts" value="${h(w.hosts)}" maxlength="120" placeholder="Например, Ержан – Күләш"></label><label>Тойхана<input name="venue" value="${h(w.venue)}" maxlength="120"></label><label>Адрес<input name="address" value="${h(w.address)}" maxlength="200"></label><label>Ссылка 2GIS<input name="map" type="url" value="${h(w.map)}" placeholder="https://2gis.kz/…"></label><p class="err"></p><button class="btn">Сохранить</button></form></section><section class="stack"><img class="card" id="pv" alt="Предпросмотр приглашения"><p class="mut">Личные ссылки для гостей на вкладке «Гости».</p><a href="/i/${w.token}" target="_blank">Открыть общее приглашение</a></section></div>`;
+      t.innerHTML = `<div class="cols"><section class="stack"><h2>Дизайн</h2><div class="thumbs" id="th"></div><form class="stack" id="if"><div class="two"><label>Начало<input name="time" type="time" value="${h(w.time)}"></label><label>Язык<select name="lang">${[['both', 'Казахский и русский'], ['kk', 'Казахский'], ['ru', 'Русский']].map(([k, n]) => `<option value="${k}"${k === w.lang ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label>Кто приглашает<input name="hosts" value="${h(w.hosts)}" maxlength="120" placeholder="Например, Ержан – Күләш"></label><label>Тойхана<input name="venue" value="${h(w.venue)}" maxlength="120"></label><label>Адрес<input name="address" value="${h(w.address)}" maxlength="200"></label><label>Ссылка 2GIS<input name="map" type="url" value="${h(w.map)}" placeholder="https://2gis.kz/…"></label><label>Как открывается<select name="opening">${OPENINGS.map(o => `<option value="${o.id}"${o.id === openingOf(w.opening).id ? ' selected' : ''}>${o.name}</option>`).join('')}</select></label><p class="err"></p><div class="row"><button class="btn">Сохранить</button><button type="button" class="btn line" id="po">Посмотреть открытие</button></div></form></section><section class="stack"><img class="card" id="pv" alt="Предпросмотр приглашения"><p class="mut">Личные ссылки для гостей на вкладке «Гости».</p><a href="/i/${w.token}" target="_blank">Открыть общее приглашение</a></section></div>`;
       const I = await import('/invite.js'), cur = { ...w }, show = async () => { const c = await I.render(cur), p = $('#pv'); if (p) p.src = c.toDataURL('image/jpeg', .88); };
       const f = $('#if'); if (!f) return; f.oninput = () => { main.dataset.dirty = 1; Object.assign(cur, val(f)); clearTimeout(f.t); f.t = setTimeout(show, 250); };
       f.onsubmit = e => { e.preventDefault(); save({ ...val(f), style: cur.style }, $('.btn', f)); };
-      show(); for (const s of I.list) { const b = document.createElement('button'); b.type = 'button'; b.title = s.name; b.setAttribute('aria-label', 'Дизайн ' + s.name); b.setAttribute('aria-pressed', s.id === cur.style); b.append(await I.render({ ...cur, style: s.id }, '', .17)); b.onclick = () => { main.dataset.dirty = 1; cur.style = s.id; $$('#th button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }; const th = $('#th'); if (!th) return; th.append(b); }
+      $('#po').onclick = async () => play(cur.opening, cur, (await I.render(cur)).toDataURL('image/jpeg', .9));
+      show(); for (const s of I.list) { const b = document.createElement('button'); b.type = 'button'; b.title = s.name; b.setAttribute('aria-label', 'Дизайн ' + s.name); b.setAttribute('aria-pressed', s.id === I.designOf(cur.style).id); b.append(await I.render({ ...cur, style: s.id }, '', .33)); b.onclick = () => { main.dataset.dirty = 1; cur.style = s.id; $$('#th button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }; const th = $('#th'); if (!th) return; th.append(b); }
     }
     function guests() {
       const G = d.guests, yes = G.filter(g => g.answer === 'yes').reduce((a, g) => a + g.coming, 0), all = G.reduce((a, g) => a + g.count, 0), no = G.filter(g => g.answer === 'no').length, wait = G.filter(g => !g.answer).length;
@@ -201,14 +226,17 @@ function vendor() {
 
 async function invitePage(token) {
   const my = seq; main.innerHTML = '<div class="wrap page"><p>Открываем приглашение…</p></div>';
-  let d; try { d = await api('GET', '/invite/' + token); } catch (e) { if (my === seq) main.innerHTML = `<div class="wrap page"><div class="empty"><b>${h(e.message)}</b></div></div>`; return; }
-  const I = await import('/invite.js'), { wedding: w, guest: g } = d, c = await I.render(w, g?.name), map = I.mapUrl(w); if (my !== seq) return;
-  document.title = `${w.groom} и ${w.bride}: приглашение на той`;
-  main.innerHTML = `<div class="wrap page inv"><img class="card" src="${c.toDataURL('image/jpeg', .9)}" alt="${h(I.texts(w, g?.name).txt)}">${map ? `<a class="btn line" target="_blank" rel="noopener" href="${h(map)}">Карта · 2GIS</a>` : ''}${g ? '<div class="box" id="rs"></div>' : ''}</div>`;
+  const demo = /^demo(-\w+)?$/.test(token);
+  let d; try { d = demo ? { wedding: { ...DEMO, opening: token.slice(5) }, guest: { name: 'Болат аға', count: 2 } } : await api('GET', '/invite/' + token); } catch (e) { if (my === seq) main.innerHTML = `<div class="wrap page"><div class="empty"><b>${h(e.message)}</b></div></div>`; return; }
+  const I = await import('/invite.js'), { wedding: w, guest: g } = d, D = designOf(w.style), map = I.mapUrl(w), n = left(w.date); let c; try { c = await I.render(w, g?.name); } catch (e) { if (my === seq) main.innerHTML = `<div class="wrap page"><div class="empty"><b>${h(e.message)}</b></div></div>`; return; } if (my !== seq) return;
+  const src = c.toDataURL('image/jpeg', .92); document.title = `${w.groom} и ${w.bride}: приглашение на той`; $('#top').innerHTML = '';
+  main.innerHTML = `<div class="ground"><img src="${artOf(w.style, 1)}" alt=""><div class="inv"><img class="card" src="${src}" alt="${h(I.texts(w, g?.name).txt)}">${!w.approx && n > 0 ? `<div class="box"><div class="count"><div><b>${n}</b>күн қалды</div><div><b>${h(w.time)}</b>басталуы</div></div></div>` : ''}${g ? '<div class="box" id="rs"></div>' : ''}${map ? `<a class="btn gold big" target="_blank" rel="noopener" href="${h(map)}">Карта · 2GIS</a>` : ''}${demo ? '<a class="btn big" href="/register">Сделать своё приглашение</a>' : ''}</div></div><canvas class="fx" aria-hidden="true"></canvas>`;
+  const inv = $('.ground'); inv.inert = true;
+  play(w.opening, w, src, g?.name).then(() => { if (my !== seq) return; inv.inert = false; fly($('.fx'), D.fx, D.fx === 'gold' ? 50 : 24, D.petal); });
   if (g) rsvp();
   function rsvp(edit) { const b = $('#rs'); if (g.answer && !edit) { b.innerHTML = `<b>${g.answer === 'yes' ? `Рахмет! Ждём вас, ${g.coming} чел.` : 'Рахмет за ответ. Жаль, что не получится'}</b><button class="txt" id="ed" style="justify-self:center">Изменить ответ</button>`; $('#ed').onclick = () => rsvp(true); return; }
     b.innerHTML = `<h2>Келесіз бе? Придёте?</h2>${g.count > 1 ? `<label>Сколько человек<select id="n">${Array.from({ length: g.count }, (_, i) => `<option${i + 1 === (g.coming || g.count) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>` : ''}<p class="err"></p><div class="row" style="justify-content:center"><button class="btn" data-a="yes">Келеміз · Придём</button><button class="btn line" data-a="no">Келе алмаймыз · Не сможем</button></div>`;
-    $$('[data-a]', b).forEach(x => x.onclick = () => act(x, async () => { const coming = +($('#n')?.value || 1); await api('POST', `/invite/${token}/rsvp`, { answer: x.dataset.a, coming }); g.answer = x.dataset.a; g.coming = x.dataset.a === 'yes' ? coming : 0; rsvp(); })); }
+    $$('[data-a]', b).forEach(x => x.onclick = () => act(x, async () => { const coming = +($('#n')?.value || 1); if (!demo) await api('POST', `/invite/${token}/rsvp`, { answer: x.dataset.a, coming }); g.answer = x.dataset.a; g.coming = x.dataset.a === 'yes' ? coming : 0; rsvp(); })); }
 }
 
 async function admin() {
