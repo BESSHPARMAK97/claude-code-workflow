@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://${DOMAIN:?Впишите DOMAIN в .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Впишите ADMIN_PASSWORD в .env}
+      OPERATOR: ${OPERATOR:-}
+      TG_TOKEN: ${TG_TOKEN:-}
+      TG_BOT: ${TG_BOT:-}
+    volumes: ["data:/data"]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:3000
+    volumes: ["caddy:/data"]
+volumes: { data: {}, caddy: {} }

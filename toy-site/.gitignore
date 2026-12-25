@@ -1,0 +1,4 @@
+data/
+*.db*
+art/o/
+__pycache__/
