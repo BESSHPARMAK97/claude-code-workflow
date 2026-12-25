@@ -10,8 +10,8 @@ def flathorn(x,y,s,rot,m,z,th=.07):
     for f in (1,-1):
         P=[(0.0,-.02)]; R=.44
         for k in range(1,71): t=k/70; a=t*1.18*2*pi; q=R*(1-.62*t); P.append((R-q*math.cos(a),q*math.sin(a)))
-        n=len(P); shape([[tr(p,x,y,s,rot,f) for p in ribbon(P,[.24-.10*(i/n) for i in range(n)])]],m,z,th,.02)
-    shape([[tr(p,x,y,s,rot) for p in ((-.12,.06),(.12,.06),(.12,-.7),(-.12,-.7))]],m,z+.004,th,.02); shape([[tr(p,x,y,s,rot) for p in ((0,-1.05),(.2,-.78),(0,-.5),(-.2,-.78))]],m,z,th,.02)
+        n=len(P); shape([[tr(p,x,y,s,rot,f) for p in ribbon(P,[.24-.10*(i/n) for i in range(n)])]],m,z+.0015*f,th,.02)
+    shape([[tr(p,x,y,s,rot) for p in ((-.12,.06),(-.12,-.67),(-.2,-.78),(0,-1.05),(.2,-.78),(.12,-.67),(.12,.06),(.07,.30),(0,.44),(-.07,.30))]],m,z+.004,th,.02)
 def stitches(P,m,z,step=.17,cyc=True):
     P=np.array(P+[P[0]] if cyc else P,float); d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
     for s in np.arange(0,d[-1]-step*.6,step): tube([(np.interp(q,d,P[:,0]),np.interp(q,d,P[:,1]),h) for q,h in ((s,0),(s+step*.3,.03),(s+step*.6,0))],.016,m,z=z)

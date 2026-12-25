@@ -1,7 +1,7 @@
 // Как открывается приглашение: показ идёт поверх страницы и всегда заканчивается, даже если что-то не загрузилось.
 import { designOf, art } from '/invite.js';
 export const OPENINGS = [
-  { id: 'yurt', name: 'Юрта собирается' }, { id: 'tulips', name: 'Тюльпаны распускаются' }, { id: 'sew', name: 'Имена вышиваются' }, { id: 'envelope', name: 'Конверт с печатью' },
+  { id: 'yurt', name: 'Юрта собирается' }, { id: 'sew', name: 'Имена вышиваются' }, { id: 'envelope', name: 'Конверт с печатью' },
 ];
 export const openingOf = id => OPENINGS.find(o => o.id === id) || OPENINGS[0];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -67,7 +67,7 @@ async function envelope(st, w, src, who) {
   const p = el('p', 'hint'); p.textContent = who ? who + ', сізге хат келді' : 'Сізге хат келді'; p.append(el('small', '', 'Мөрді басыңыз · Нажмите на печать')); st.append(p);
   await new Promise(r => { st.querySelector('.seal').onclick = r; st.stop = r; }); if (st.over) return; st.classList.add('go'); await wait(1150); st.classList.add('up'); await wait(950); st.classList.add('pop'); await wait(250);
 }
-const KIND = { yurt, tulips, sew, envelope };
+const KIND = { yurt, sew, envelope };
 // показать открытие; промис завершается, когда приглашение видно
 export async function play(id, w, src, who = '') {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;

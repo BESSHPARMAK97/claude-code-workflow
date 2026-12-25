@@ -9,7 +9,7 @@ const LIGHT = ['#fff3cf', '#e9bf6c', '#c08a35', '#f7dd9d'], DEEP = ['#b98533', '
 // box: верх и низ места под текст, w: ширина текста, fx: что летает на странице гостя
 const DESIGNS = [
   { id: 'barqyt', name: 'Барқыт', box: [385, 1100], w: 720, ink: '#fbf4e2', foil: LIGHT, f: '"Yeseva One"', size: 104, env: '#f3e7cf', fx: 'gold' },
-  { id: 'aq', name: 'Ақ гүл', box: [235, 1090], w: 640, ink: '#4a3f35', foil: DEEP, f: 'Prata', size: 96, env: '#e9cdb8', fx: 'petal' },
+  { id: 'aq', name: 'Ақ гүл', box: [285, 1110], w: 640, ink: '#4a3f35', foil: DEEP, f: 'Prata', size: 96, env: '#e9cdb8', fx: 'petal' },
   { id: 'qyz', name: 'Қызғалдақ', box: [330, 1040], w: 760, ink: '#4b2a1e', foil: ['#d8432c', '#a81d1b', '#7f1015', '#c23322'], f: '"Yeseva One"', size: 104, env: '#b5301f', fx: 'petal', petal: '#e2513a' },
   { id: 'tun', name: 'Түнгі дала', box: [150, 940], w: 660, ink: '#eef2ff', foil: LIGHT, f: 'Prata', size: 92, env: '#22408c', fx: 'gold' },
   { id: 'alma', name: 'Алма гүлі', box: [270, 1060], w: 720, ink: '#5a3438', foil: ['#c4607a', '#9c3f59', '#7d2c45', '#b5526c'], f: 'Alegreya', st: 'italic 500', size: 124, env: '#efc4c6', fx: 'petal' },
@@ -21,7 +21,7 @@ const DESIGNS = [
   { id: 'vitraj', name: 'Витраж', box: [262, 1150], w: 600, ink: '#2a2333', foil: ['#1c5fb8', '#6a2a8c', '#b01d3f', '#6a2a8c'], f: 'Prata', size: 92, env: '#143b7a', fx: 'gold' },
   { id: 'almaty', name: 'Алматы', box: [80, 850], w: 740, ink: '#4b2a55', foil: ['#7d3b86', '#a03f62', '#5c2a72', '#8a3d7c'], f: '"Yeseva One"', size: 100, env: '#6b4b86', fx: 'gold' },
   { id: 'aqqu', name: 'Аққу', box: [80, 800], w: 700, ink: '#1f3f55', foil: ['#2f6f95', '#1c4a6b', '#14384f', '#2a6288'], f: '"Cormorant Garamond"', st: 'italic 600', size: 120, env: '#7fa8bf', fx: 'petal', petal: '#ffffff' },
-  { id: 'sharlar', name: 'Шарлар', box: [200, 965], w: 560, ink: '#17435a', foil: ['#c62828', '#a01f3c', '#8a1b2b', '#b92a2a'], f: '"Yeseva One"', size: 90, env: '#4f9dbb', fx: 'gold' },
+  { id: 'sharlar', name: 'Шарлар', box: [228, 962], w: 540, ink: '#17435a', foil: ['#c62828', '#a01f3c', '#8a1b2b', '#b92a2a'], f: '"Yeseva One"', size: 90, env: '#4f9dbb', fx: 'gold' },
   { id: 'meruert', name: 'Меруерт', box: [240, 1090], w: 720, ink: '#5a4438', foil: DEEP, f: '"Cormorant Garamond"', st: 'italic 600', size: 130, env: '#e6cdb8', fx: 'petal' },
   { id: 'malahit', name: 'Малахит', box: [215, 1135], w: 640, ink: '#eef7f1', foil: LIGHT, f: '"Yeseva One"', size: 100, env: '#0b5a42', fx: 'gold' },
   { id: 'neon', name: 'Неон', box: [385, 1050], w: 760, ink: '#f6efff', foil: ['#ffffff', '#ffb3d6', '#ff6cad', '#ffd9ea'], dark: 1, glow: '#ff2f7e', f: '"Yeseva One"', size: 108, env: '#1d1533', fx: 'gold' },

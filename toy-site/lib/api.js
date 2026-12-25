@@ -53,7 +53,7 @@ export function makeApi({ db, tg, adminPass }) {
       guests: int(b.guests, 2, 3000, 'Гости'), per_head: int(b.per_head, 1000, 500_000, 'Цена за гостя'), budget: JSON.stringify(budget),
       time, hosts: str(b.hosts, 120, 'Кто приглашает'), venue: str(b.venue, 120, 'Тойхана'), address: str(b.address, 200, 'Адрес'),
       map: url(b.map, 'Карта 2GIS'), lang: one(b.lang || 'both', ['kk', 'ru', 'both'], 'Язык'), style: str(b.style, 20, 'Дизайн') || 'barqyt',
-      opening: one(b.opening || 'yurt', ['yurt', 'tulips', 'sew', 'envelope'], 'Открытие'),
+      opening: one(b.opening || 'yurt', ['yurt', 'sew', 'envelope'], 'Открытие'),
     };
   }
   const W = ['groom', 'bride', 'date', 'approx', 'format', 'guests', 'per_head', 'budget', 'time', 'hosts', 'venue', 'address', 'map', 'lang', 'style', 'opening'];
